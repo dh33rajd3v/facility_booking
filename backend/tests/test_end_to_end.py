@@ -33,12 +33,17 @@ async def test_sign_in_to_advance_intimation(sign_in, facility_ids, outbox):
         )
         assert response.status_code == 201, response.text
 
-    # 2. Submit with the terms.
+    # 2. At the Govt./PSU rate a proof document is needed; attach it, then submit with the terms.
+    refused = await requester.post(f"/api/v1/requests/{draft['id']}/submit", json=ACCEPT)
+    assert refused.json()["error"]["code"] == "DOCUMENT_REQUIRED"
+    proof = {"file": ("authorisation letter.pdf", b"%PDF-1.4 proof", "application/pdf")}
+    assert (await requester.post(f"/api/v1/requests/{draft['id']}/document", files=proof)).status_code == 201
     request = (await requester.post(f"/api/v1/requests/{draft['id']}/submit", json=ACCEPT)).json()
     assert request["status"] == "SUBMITTED" and request["ref_no"].startswith("FB-")
     rid = request["id"]
 
-    # 3. Facilities forwards; Academic and Sports decide in parallel.
+    # 3. Facilities checks the proof and forwards; Academic and Sports decide in parallel.
+    assert (await facility.get(f"/api/v1/workflow/requests/{rid}/document")).content == b"%PDF-1.4 proof"
     assert (await facility.post(f"/api/v1/requests/{rid}/forward", json={})).status_code == 200
     lines = {line["facility_code"]: line["id"] for line in request["lines"]}
     decision_url = f"/api/v1/requests/{rid}/decision"
