@@ -8,7 +8,12 @@ import { CATEGORY_LABELS } from "../../utils/format";
 type External = "GOVT" | "PRIVATE";
 
 const OPTIONS: { value: External; hint: string }[] = [
-  { value: "GOVT", hint: "Central/State government departments, semi-government bodies and public sector undertakings." },
+  {
+    value: "GOVT",
+    hint:
+      "Central/State government departments, semi-government bodies and public sector undertakings. " +
+      "Each request at this rate needs a proof document, which Facilities checks.",
+  },
   { value: "PRIVATE", hint: "Companies, private institutions, societies and other outside agencies." },
 ];
 

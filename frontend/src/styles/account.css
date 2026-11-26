@@ -1,0 +1,24 @@
+/* Final release: account page */
+
+.account-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 8px;
+}
+.account-details dt {
+  font-weight: 600;
+}
+.account-details dd {
+  margin: 0;
+}
+
+/* The name in the header links to the account page. */
+a.app-header__user-name {
+  color: inherit;
+  text-decoration: none;
+}
+a.app-header__user-name:hover,
+a.app-header__user-name.active {
+  text-decoration: underline;
+}

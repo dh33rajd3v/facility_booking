@@ -10,6 +10,7 @@ import {
   returnRequest,
   submitElectricity,
 } from "../../api/workflow";
+import { fileSize, staffDocumentUrl } from "../../api/documents";
 import { CostBreakdown } from "../../components/CostBreakdown";
 import { DecisionBadge } from "../../components/DecisionBadge";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -126,6 +127,23 @@ export function StaffRequestPage() {
             </dd>
             <dt>Rate category</dt>
             <dd>{category ? CATEGORY_LABELS[category] : "—"}</dd>
+            {request.needs_document && (
+              <>
+                <dt>Govt./PSU proof</dt>
+                <dd>
+                  {request.document ? (
+                    <>
+                      <a href={staffDocumentUrl(request.id)} target="_blank" rel="noreferrer">
+                        {request.document.original_filename}
+                      </a>{" "}
+                      <span className="muted">({fileSize(request.document.size_bytes)})</span>
+                    </>
+                  ) : (
+                    "Checked by Facilities"
+                  )}
+                </dd>
+              </>
+            )}
             <dt>Organisation</dt>
             <dd className="pre-line">{event.organisation_name_address}</dd>
             <dt>Booked by</dt>
@@ -230,6 +248,12 @@ export function StaffRequestPage() {
       {(data.can_forward || data.can_return) && (
         <div className="panel staff-actions">
           <h2>Facilities check</h2>
+          {request.needs_document && request.document && (
+            <p className="hint">
+              Govt./PSU rate: open the proof document above and check it. If it isn&apos;t acceptable, return the
+              request and say what to upload instead.
+            </p>
+          )}
           {mode === "none" ? (
             <div className="form-actions form-actions--start">
               {data.can_forward && (

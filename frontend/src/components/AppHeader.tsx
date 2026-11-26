@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { desksFor } from "../features/staff/desks";
 import { CATEGORY_SHORT } from "../utils/format";
+import "../styles/account.css";
 
 export function AppHeader() {
   const { status, user, signOut } = useAuth();
@@ -29,6 +30,9 @@ export function AppHeader() {
               <NavLink to="/requests" end className="app-header__link">
                 My requests
               </NavLink>
+              <NavLink to="/schedule" className="app-header__link">
+                Schedule
+              </NavLink>
               {desksFor(me.roles).map((d) => (
                 <NavLink key={d.desk} to={d.path} className="app-header__link">
                   {d.short} desk
@@ -46,10 +50,10 @@ export function AppHeader() {
           </NavLink>
           {me ? (
             <span className="app-header__user">
-              <span className="app-header__user-name" title={me.email}>
+              <NavLink to="/account" className="app-header__user-name" title={`${me.email} · your account`}>
                 {me.name}
                 {me.rate_category && <span className="app-header__badge">{CATEGORY_SHORT[me.rate_category]}</span>}
-              </span>
+              </NavLink>
               <button
                 type="button"
                 className="app-header__link app-header__signout"

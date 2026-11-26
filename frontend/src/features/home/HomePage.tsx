@@ -60,6 +60,12 @@ export function HomePage() {
           <span className="home-card__title">My requests</span>
           <span className="home-card__text">See your drafts and requests, and continue where you left off.</span>
         </Link>
+        <Link to="/schedule" className="home-card">
+          <span className="home-card__title">Schedule</span>
+          <span className="home-card__text">
+            See which slots are open, booked or already requested this week, and book an open one.
+          </span>
+        </Link>
         <Link to="/facilities" className="home-card home-card--plain">
           <span className="home-card__title">Facility catalogue</span>
           <span className="home-card__text">Capacities, slots and tariffs for every facility.</span>
