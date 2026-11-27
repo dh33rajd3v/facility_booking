@@ -1,0 +1,127 @@
+/* Facility schedule (final release). */
+.schedule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.schedule-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.schedule-jump,
+.schedule-facility {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.schedule-controls .filters {
+  margin: 0;
+}
+
+.schedule-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+.cell-chip {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 3px;
+  vertical-align: -0.15rem;
+  border: 1px solid var(--line);
+}
+
+.schedule-facility-panel h2 {
+  font-size: 1.05rem;
+}
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: 640px;
+}
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--line);
+  padding: 0.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.schedule-table thead th {
+  background: var(--page);
+  font-weight: 600;
+}
+.schedule-table tbody th {
+  text-align: left;
+  width: 9.5rem;
+  font-weight: 600;
+}
+.schedule-weekday {
+  display: block;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.cell {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+.cell:focus-visible,
+.cell.is-selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.cell__mine {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Colour is never the only signal: every cell also carries its status in words. */
+.cell--open {
+  background: #e7f6ec;
+  color: #14532d;
+}
+.cell--booked {
+  background: #fde2e1;
+  color: #7f1d1d;
+}
+.cell--requested {
+  background: #fff4d6;
+  color: #713f12;
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(180, 120, 0, 0.12) 6px 9px);
+}
+.cell--unavailable {
+  background: #eceff3;
+  color: #4b5563;
+}
+.cell--mine {
+  border: 2px solid var(--accent);
+}
+
+.schedule-detail {
+  border-left: 4px solid var(--accent);
+}
+.cell-detail--booked {
+  border-left-color: var(--danger);
+}
+.cell-detail--open {
+  border-left-color: var(--success);
+}
