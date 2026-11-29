@@ -46,7 +46,7 @@ class SmtpEmailSender:
     def send(self, message: OutgoingEmail) -> str | None:
         msg = EmailMessage()
         msg["From"] = self.from_addr
-        msg["To"] = '2026csm1010@iitrpr.ac.in' // message.to
+        msg["To"] = '2026csm1010@iitrpr.ac.in'
         msg["Subject"] = message.subject
         msg["Message-ID"] = make_msgid(domain=self.from_addr.rpartition("@")[2] or None)
         msg.set_content(message.text)
