@@ -4,6 +4,7 @@ import { RequireAuth } from "../auth/RequireAuth";
 import { RequireRole } from "../auth/RequireRole";
 import { AppHeader } from "../components/AppHeader";
 import { ApiStatus } from "../components/ApiStatus";
+import { AccountPage } from "../features/account/AccountPage";
 import { AdminPage } from "../features/admin/AdminPage";
 import { CategoryPage } from "../features/auth/CategoryPage";
 import { LoginPage } from "../features/auth/LoginPage";
@@ -15,6 +16,7 @@ import { MyRequestsPage } from "../features/requests/MyRequestsPage";
 import { NewRequestPage } from "../features/requests/NewRequestPage";
 import { RequestDetailPage } from "../features/requests/RequestDetailPage";
 import { ReviewSubmitPage } from "../features/requests/ReviewSubmitPage";
+import { SchedulePage } from "../features/schedule/SchedulePage";
 import { DeskQueuePage } from "../features/staff/DeskQueuePage";
 import { StaffRequestPage } from "../features/staff/StaffRequestPage";
 
@@ -52,6 +54,8 @@ export function App() {
             }
           />
           <Route path="/home" element={authed(<HomePage />)} />
+          <Route path="/account" element={authed(<AccountPage />)} />
+          <Route path="/schedule" element={authed(<SchedulePage />)} />
           <Route path="/requests" element={authed(<MyRequestsPage />)} />
           <Route path="/requests/new" element={authed(<NewRequestPage />)} />
           <Route path="/requests/:id" element={authed(<RequestDetailPage />)} />

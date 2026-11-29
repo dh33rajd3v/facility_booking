@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { createDraft } from "../../api/requests";
 import { useAuth } from "../../auth/AuthContext";
 import { LoadingState } from "../../components/States";
@@ -8,6 +8,8 @@ import { EventDetailsForm } from "./EventDetailsForm";
 export function NewRequestPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // "Book this slot" on the schedule sends ?facility=…&date=…&slot=…; carry it to the next step.
+  const { search } = useLocation();
 
   // The form copies the user's name once when it first renders, so wait until we know who is signed in.
   if (!user) return <LoadingState label="Loading…" />;
@@ -24,7 +26,7 @@ export function NewRequestPage() {
         onCancel={() => navigate("/home")}
         onSubmit={async (event) => {
           const draft = await createDraft(event);
-          navigate(`/requests/${draft.id}/facilities`);
+          navigate(`/requests/${draft.id}/facilities${search}`);
         }}
       />
     </section>

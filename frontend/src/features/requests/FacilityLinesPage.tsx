@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getAvailability } from "../../api/availability";
 import { errorMessage } from "../../api/client";
 import { fetchFacilities } from "../../api/facilities";
@@ -23,15 +23,25 @@ interface LineForm {
 
 const EMPTY_FORM: LineForm = { facilityId: "", date: "", slotKey: "" };
 
+/** A slot picked on the schedule arrives as ?facility=ID&date=YYYY-MM-DD&slot=KEY. */
+function formFromQuery(params: URLSearchParams): LineForm {
+  const facilityId = params.get("facility") ?? "";
+  const date = params.get("date") ?? "";
+  if (!/^\d+$/.test(facilityId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return EMPTY_FORM;
+  return { facilityId, date, slotKey: params.get("slot") ?? "" };
+}
+
 /** Step 2: add one or more facilities, each with its own date and slot. */
 export function FacilityLinesPage() {
   const id = Number(useParams().id);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [params] = useSearchParams();
   const { request, setRequest, error, reload } = useRequest(id);
   const [facilities, setFacilities] = useState<Facility[] | null>(null);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
-  const [form, setForm] = useState<LineForm>(EMPTY_FORM);
+  const [form, setForm] = useState<LineForm>(() => formFromQuery(params));
+  const fromSchedule = form !== EMPTY_FORM && params.has("facility");
   const [editingLineId, setEditingLineId] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -140,6 +150,9 @@ export function FacilityLinesPage() {
 
       <form className="panel line-form" onSubmit={submit} noValidate aria-labelledby="line-form-heading">
         <h2 id="line-form-heading">{editingLineId ? "Edit facility" : "Add a facility"}</h2>
+        {fromSchedule && !editingLineId && (
+          <p className="alert alert--info">Filled in from the schedule. Check the details, then add the facility.</p>
+        )}
         <div className="form-grid form-grid--3">
           <div className="field">
             <label htmlFor="facility">Facility</label>
