@@ -140,6 +140,40 @@ roles and master data. The app never takes payments itself. The database is **Po
   - **Change log:** every admin change with who, when, and before/after values (`admin_audit_events`).
 - **Timeline** now also shows the electricity estimate, cost calculation and advance intimation.
 
+### Final release: Govt./PSU proof documents and the schedule
+- **Govt./PSU requests need a proof document.** External users still choose *Govt. / Semi Govt. / PSU* or *Private*
+  for their account. Every request at the Govt./PSU rate needs its own proof document (PDF, JPG or PNG, up to 5 MB),
+  such as an authorisation letter on letterhead or an official ID card.
+  - The requester uploads it on the review step (or the request page) while the request is a draft. A Govt./PSU
+    request can't be submitted without one (`DOCUMENT_REQUIRED`). Uploading again replaces it.
+  - **Facilities checks it** on the desk before forwarding: the document opens from the request, and the
+    "new request" email reminds them. If it isn't acceptable, Facilities **returns the request for correction**;
+    the requester uploads a better document and resubmits with the same reference number.
+  - After submission the document can't be changed (unless the request is returned).
+  - Only the **requester and Facilities** can open it. Academic, Sports, Estate and Admin can't.
+- **How documents are stored.** Files go to `backend/uploads/` (set by `UPLOAD_DIR`) under a random name; only the
+  details (original name, type, size, SHA-256, who uploaded it) are in PostgreSQL (`request_documents`).
+  - The type is checked from the file's first bytes, not its name or the browser's claim.
+  - Files are served inline with `nosniff` and `no-store`, never as static files. Deleting a draft deletes its file.
+  - `backend/uploads/` is in `.gitignore`. **Never commit uploaded documents**: they are personal data.
+- **Schedule (`/schedule`).** Any signed-in user sees a week at a time: facilities and their slots down the side,
+  days across the top, from today up to 365 days ahead. Filter by group (LHC, Auditorium, Sports) or one facility.
+
+  | Cell | Meaning |
+  | --- | --- |
+  | **Open** | Nobody has asked for it. |
+  | **Booked** | A section confirmed a booking (a reservation holds the slot). A full-day booking also blocks both halves. |
+  | **Requested** | Submitted but not decided yet. It doesn't block anyone; the section decides. |
+  | **Past** | The date has passed. |
+  | **Yours** | Outlined: you have a request or booking there. |
+
+  - Staff (Facilities, Academic, Sports, Estate, Admin) see who booked each slot; requesters see only the status
+    and their own requests. Drafts never appear.
+  - Clicking an open or requested slot offers **Book this slot**, which starts a new request with the facility, date
+    and slot filled in.
+  - Colour is never the only signal: every cell says its status in words.
+- **Your account (`/account`):** name, email and rate category. The name in the header links here.
+
 ## API
 
 All under `/api/v1`. 🔒 = needs a signed-in session; ✍️ = also needs the `X-CSRF-Token` header.
@@ -154,6 +188,7 @@ All under `/api/v1`. 🔒 = needs a signed-in session; ✍️ = also needs the `
 | `POST /auth/logout` ✍️ | Ends the session |
 | `GET /users/me` 🔒 | Signed-in user, rate category and CSRF token |
 | `PUT /users/me/rate-category` ✍️ | External users choose `GOVT` or `PRIVATE` |
+| `GET /schedule?start=&days=&group=&facility_id=` 🔒 | Week view: each facility, slot and day with its status |
 | `GET /requests` 🔒 | My requests |
 | `POST /requests` ✍️ | Create a draft from event details |
 | `GET /requests/{id}` 🔒 | Draft with lines and tariff preview |
@@ -164,10 +199,13 @@ All under `/api/v1`. 🔒 = needs a signed-in session; ✍️ = also needs the `
 | `DELETE /requests/{id}/lines/{line_id}` ✍️ | Remove a line |
 | `GET /requests/terms` 🔒 | Current terms and conditions, with their version |
 | `POST /requests/{id}/submit` ✍️ | Submit or resubmit (`{"terms_accepted": true, "terms_version": "…"}`) |
+| `POST /requests/{id}/document` ✍️ | Attach or replace the Govt./PSU proof (multipart field `file`; draft or returned) |
+| `GET /requests/{id}/document` 🔒 | The requester opens their proof document |
 | `GET /requests/{id}/events` 🔒 | Timeline of my own request |
 | `GET /availability?facility_id=&date=` 🔒 | Which slots of a facility are booked on a date |
 | `GET /workflow/queue?desk=FACILITY\|ACADEMIC\|SPORTS` 🔒 staff | Requests waiting for that desk |
 | `GET /workflow/requests/{id}` 🔒 staff | A request as staff see it, with the allowed actions and the timeline |
+| `GET /workflow/requests/{id}/document` 🔒 Facilities | Open the request's Govt./PSU proof document |
 | `POST /requests/{id}/forward` ✍️ Facilities | Send to the sections |
 | `POST /requests/{id}/return` ✍️ Facilities | Return for correction (`{"reason": "…"}`) |
 | `POST /requests/{id}/decision` ✍️ Academic/Sports | `{"line_id", "decision": "CONFIRMED"\|"REJECTED", "remark"}` |
@@ -195,6 +233,7 @@ users ──< sessions                         │
             └──< status_events                       (Week 3: audit timeline)
   requests ──1 request_costs                          (Week 4: cost breakdown snapshot)
   requests ──< email_logs                             (Week 4: every email and its delivery status)
+  requests ──○ request_documents                      (Final: Govt./PSU proof document; the file is on disk)
 staff_roles (email, role)   reference_counters (year, last_value)
 app_settings (one row: GST %, cleaning %, deposit, electricity advance %, payment link)   admin_audit_events
 ```
@@ -215,7 +254,8 @@ Rules the database enforces:
   - **no two reservations for one facility may overlap in time** (exclusion constraint `ex_reservations_no_overlap`).
 
 Models live in `backend/app/db/models.py`. Migrations live in `backend/alembic/versions/` (`0001_master_data`,
-`0002_users_and_requests`, `0003_workflow`, `0004_costing_notifications_admin`). A test fails if the models and migrations disagree.
+`0002_users_and_requests`, `0003_workflow`, `0004_costing_notifications_admin`, `0005_request_documents`). A test fails if
+the models and migrations disagree.
 
 ## Setup
 
@@ -313,6 +353,7 @@ See `backend/.env.example` for every variable. The main ones:
 | `EMAIL_BACKEND` | `console` (print emails, default) or `smtp` (send them) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `EMAIL_FROM` | SMTP server and sender |
 | `EMAIL_MAX_ATTEMPTS` | Tries per email before it stays failed (default 3) |
+| `UPLOAD_DIR`, `MAX_UPLOAD_MB` | Where proof documents are stored (default `backend/uploads`) and the size limit (default 5) |
 
 ### Development sign-in (optional)
 If an account can't use the OAuth app (for example, the institute blocks unverified apps), you can set
@@ -346,6 +387,21 @@ and `ESTATE` (or split them among teammates), and use a Gmail account as the req
 8. **Reliability.** In **Admin → Email log**, show statuses and the retry button. Run the tests:
    `pytest -v` (backend, including `tests/test_end_to_end.py`) and `npm test` (frontend).
 
+## Final release demonstration script
+
+Prepare: `pip install -r requirements-dev.txt` (adds `python-multipart`) and `alembic upgrade head` (applies `0005`).
+
+1. **Govt./PSU request.** Sign in with a Gmail account on the *Govt. / Semi Govt. / PSU* category and build a draft:
+   it previews the Govt./PSU rate. On the review step, Submit stays disabled until a proof document is uploaded.
+   Upload a PDF, then submit.
+2. **Facilities checks the proof.** On the Facilities desk, open the request: the proof document opens in a new tab.
+   Return the request with a reason ("letter is unsigned"); show the email in the backend terminal.
+3. **Correct and resubmit.** As the requester, upload a better document and resubmit: same reference number.
+   Facilities forwards it. Signed in as Academic, the same request shows "Checked by Facilities" and no document.
+4. **Schedule.** Open **Schedule**: show Open, Requested and Booked cells and the filters. As staff, click a booked
+   cell to see who booked it; as the requester, the same cell shows only "Booked". Click an open cell and use
+   **Book this slot**: the new request opens with the facility, date and slot filled in.
+
 ## Assumptions and design notes
 
 1. **Database:** PostgreSQL, switched from MongoDB after Week 1 feedback. Week 3 will use a PostgreSQL exclusion
@@ -357,8 +413,8 @@ and `ESTATE` (or split them among teammates), and use a Gmail account as the req
    and the whole cost breakdown is snapshotted when Estate enters the electricity estimate.
 5. **Booking window:** from today up to 365 days ahead, in India time (IST). Confirm with Facilities.
 6. **Contact email** is the verified Google email and can't be edited (LLD §19 item 11, to be confirmed).
-7. **External users can change their category** from Home. Submitted requests (Week 3) will keep the category they
-   were submitted with.
+7. **External users can change their category** from Home. Submitted requests keep the category they were
+   submitted with.
 8. **Slot times are placeholders** until Facilities confirms them: Auditorium halves 09:00–13:00 and 14:00–18:00;
    sports 3-hour windows 09:00–12:00, 12:00–15:00 and 15:00–18:00.
 9. **The Auditorium foyer** is shown as full day, because the presentation doesn't define its slot.
@@ -378,6 +434,10 @@ and `ESTATE` (or split them among teammates), and use a Gmail account as the req
 17. **Estate can revise** the estimate (and the costs are recalculated) until Facilities sends the intimation.
 18. **Emails are sent synchronously** right after each action, with failures logged for retry, instead of using a
     separate background worker. Good enough for this scale; a queue worker could replace it later.
+19. **Govt./PSU proof:** one document per request, checked by Facilities (not Admin). The account category is still
+    chosen freely; the check happens on each request, so an invalid proof means the request is returned, not the
+    account blocked. Documents are kept with the request for the record.
+20. **Schedule:** shows facilities that take new bookings; staff-blocked dates (maintenance, exams) are not modelled.
 
 ## Known limitations
 
