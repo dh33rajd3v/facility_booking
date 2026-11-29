@@ -39,7 +39,7 @@ def _set_session_cookie(response: Response, token: str, settings: Settings) -> N
         max_age=settings.session_ttl_hours * 3600,
         httponly=True,  # page scripts can't read it
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite="none" if settings.cookie_secure else "lax",
         path="/",
     )
 
@@ -122,7 +122,12 @@ def logout(request: Request, db: Session = Depends(get_db), settings: Settings =
         raise AppError("CSRF_FAILED", "Security check failed. Refresh the page and try again.", 403)
     auth_service.end_session(db, token)
     response = Response(status_code=204)
-    response.delete_cookie(SESSION_COOKIE, path="/", secure=settings.cookie_secure, samesite="lax")
+    response.delete_cookie(
+    SESSION_COOKIE,
+    path="/",
+    secure=settings.cookie_secure,
+    samesite="none" if settings.cookie_secure else "lax"
+)
     return response
 
 
