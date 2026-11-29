@@ -1,5 +1,5 @@
 export const API_BASE_URL: string =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "http://localhost:8000/api/v1";
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "http://facility-booking-7u6b.onrender.com/api/v1";
 
 /** Error thrown for non-2xx responses, carrying the backend's `{error: {code, message, details}}` payload. */
 export class ApiError extends Error {

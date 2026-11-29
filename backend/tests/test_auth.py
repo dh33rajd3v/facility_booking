@@ -83,7 +83,7 @@ async def test_sign_in_start_redirects_to_google_with_state_and_nonce(google_app
     query = parse_qs(location.query)
     assert location.netloc == "accounts.google.com"
     assert query["client_id"] == ["test-client-id.apps.googleusercontent.com"]
-    assert query["redirect_uri"] == ["http://localhost:8000/api/v1/auth/callback"]
+    assert query["redirect_uri"] == ["http://facility-booking-7u6b.onrender.com/api/v1/auth/callback"]
     assert query["scope"] == ["openid email profile"]
     assert query["state"][0] and query["nonce"][0]
     assert "fb_oauth=" in response.headers["set-cookie"]
@@ -95,7 +95,7 @@ async def test_iit_user_signs_in_and_skips_category_page(google_app):
     async with _client(app) as http:
         response = await _full_sign_in(http)
         assert response.status_code == 302
-        assert response.headers["location"] == "http://localhost:5173/home"
+        assert response.headers["location"] == "https://facility-booking-iitrpr.vercel.app/home"
         assert fake.seen_nonce  # the nonce we issued was passed on for checking
 
         me = (await http.get("/api/v1/users/me")).json()
@@ -110,7 +110,7 @@ async def test_external_user_is_sent_to_category_page(google_app):
     app, _ = google_app(identity("someone@gmail.com"))
     async with _client(app) as http:
         response = await _full_sign_in(http)
-        assert response.headers["location"] == "http://localhost:5173/profile/category"
+        assert response.headers["location"] == "https://facility-booking-iitrpr.vercel.app/profile/category"
         me = (await http.get("/api/v1/users/me")).json()
     assert me["rate_category"] is None
     assert me["needs_category"] is True
@@ -139,7 +139,7 @@ async def test_callback_without_matching_state_is_rejected(google_app):
     async with _client(app) as http:
         await http.get("/api/v1/auth/google")
         response = await http.get("/api/v1/auth/callback", params={"code": "c", "state": "forged"})
-        assert response.headers["location"] == "http://localhost:5173/login?error=INVALID_STATE"
+        assert response.headers["location"] == "https://facility-booking-iitrpr.vercel.app/login?error=INVALID_STATE"
         assert (await http.get("/api/v1/users/me")).status_code == 401
 
 

@@ -99,7 +99,7 @@ def settings(test_database_url, tmp_path) -> Settings:
         app_secret_key="test-secret",
         google_client_id="test-client-id.apps.googleusercontent.com",
         google_client_secret="test-client-secret",
-        frontend_url="http://localhost:5173",
+        frontend_url="https://facility-booking-iitrpr.vercel.app/",
         dev_login_enabled=False,
     )
 

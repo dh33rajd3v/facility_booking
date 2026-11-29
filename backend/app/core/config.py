@@ -20,22 +20,22 @@ class Settings(BaseSettings):
     app_secret_key: str = Field(default=INSECURE_DEFAULT_SECRET)
 
     # SQLAlchemy URL. Format: postgresql+psycopg://USER:PASSWORD@HOST:PORT/DATABASE
-    database_url: str = Field(default="postgresql+psycopg://postgres:postgres@localhost:5432/facility_booking")
+    database_url: str = Field(default="postgresql+psycopg://avnadmin:AVNS_1A80rSTBkwCRvBPbH_N@facility-booking-iitrpr-fa5c.f.aivencloud.com:23175/facility_booking?sslmode=require")
     # Separate database used by pytest. Its name must end in "_test" (tests wipe it).
     test_database_url: str = Field(
-        default="postgresql+psycopg://postgres:postgres@localhost:5432/facility_booking_test"
+        default="postgresql+psycopg://avnadmin:AVNS_1A80rSTBkwCRvBPbH_N@facility-booking-iitrpr-fa5c.f.aivencloud.com:23175/facility_booking?sslmode=require"
     )
     # Seconds to wait for PostgreSQL before reporting it as unreachable.
     database_connect_timeout: int = Field(default=5, ge=1)
 
     # Comma-separated list of browser origins allowed to call the API. The first one is
     # where the browser is sent after signing in.
-    frontend_url: str = Field(default="http://localhost:5173")
+    frontend_url: str = Field(default="https://facility-booking-iitrpr.vercel.app")
 
     # Google OAuth (Week 2). Create a "Web application" client in Google Cloud Console.
     google_client_id: str = Field(default="")
     google_client_secret: str = Field(default="")
-    google_redirect_uri: str = Field(default="http://localhost:8000/api/v1/auth/callback")
+    google_redirect_uri: str = Field(default="https://facility-booking-7u6b.onrender.com/api/v1/auth/callback")
 
     # Accounts with exactly this email domain get the IIT rate category automatically.
     iit_email_domain: str = Field(default="iitrpr.ac.in")
@@ -79,7 +79,7 @@ class Settings(BaseSettings):
     @property
     def frontend_base_url(self) -> str:
         origins = self.cors_origins
-        return origins[0].rstrip("/") if origins else "http://localhost:5173"
+        return origins[0].rstrip("/") if origins else "https://facility-booking-iitrpr.vercel.app/"
 
     @property
     def google_configured(self) -> bool:
